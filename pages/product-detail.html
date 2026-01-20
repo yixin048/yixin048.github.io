@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>产品详情 - MY手袋</title>
+  <link rel="stylesheet" href="../styles/simple.css">
+  <style>
+    .product-detail {
+      padding: 8rem 2rem;
+      background-color: var(--off-white);
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    .product-detail-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: start;
+    }
+    
+    .product-images {
+      position: relative;
+      padding-bottom: 40px;
+    }
+    
+    .main-image {
+      width: 100%;
+      height: 600px;
+      object-fit: cover;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      margin-bottom: 2rem;
+    }
+    
+    .thumbnail-images {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      padding: 1rem 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-gold) var(--border-color);
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .thumbnail-images::-webkit-scrollbar {
+      height: 6px;
+    }
+    
+    .thumbnail-images::-webkit-scrollbar-track {
+      background: var(--border-color);
+      border-radius: 10px;
+    }
+    
+    .thumbnail-images::-webkit-scrollbar-thumb {
+      background: var(--accent-gold);
+      border-radius: 10px;
+    }
+    
+    .thumbnail-images::-webkit-scrollbar-thumb:hover {
+      background: var(--primary-brown);
+    }
+    
+    /* 滑动提示 */
+    .thumbnail-images::after {
+      content: '← 滑动查看更多图片 →';
+      position: absolute;
+      bottom: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      opacity: 0.7;
+    }
+    
+    .thumbnail {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+    
+    .thumbnail:hover,
+    .thumbnail.active {
+      border-color: var(--accent-gold);
+      transform: scale(1.05);
+    }
+    
+    .product-info {
+      background-color: var(--cream);
+      padding: 4rem;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+    }
+    
+    .product-info h1 {
+      font-size: 3rem;
+      margin-bottom: 2rem;
+      color: var(--primary-brown);
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 1.5px;
+    }
+    
+    .product-price {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--secondary-brown);
+      margin-bottom: 3rem;
+      font-family: 'Playfair Display', serif;
+    }
+    
+    .product-description {
+      font-size: 1.2rem;
+      line-height: 1.8;
+      color: var(--text-muted);
+      margin-bottom: 3rem;
+    }
+    
+    .product-features {
+      margin-bottom: 3rem;
+    }
+    
+    .product-features h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      color: var(--primary-brown);
+      font-family: 'Playfair Display', serif;
+    }
+    
+    .product-features ul {
+      list-style: none;
+    }
+    
+    .product-features li {
+      margin-bottom: 1rem;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      position: relative;
+      padding-left: 2rem;
+    }
+    
+    .product-features li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--accent-gold);
+      font-weight: bold;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    
+    .btn-primary {
+      background-color: var(--accent-gold);
+      color: var(--dark-brown);
+      border: none;
+      padding: 1.2rem 3rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 1px;
+      flex: 1;
+    }
+    
+    .btn-primary:hover {
+      background-color: var(--light-gold);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary-brown);
+      border: 2px solid var(--primary-brown);
+      padding: 1.2rem 3rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 1px;
+      flex: 1;
+    }
+    
+    .btn-secondary:hover {
+      background-color: var(--primary-brown);
+      color: var(--off-white);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .back-link {
+      display: inline-block;
+      margin-top: 2rem;
+      color: var(--primary-brown);
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-family: 'Playfair Display', serif;
+      transition: all 0.3s ease;
+    }
+    
+    .back-link:hover {
+      color: var(--secondary-brown);
+      transform: translateX(-5px);
+    }
+    
+    .back-link::before {
+      content: '←';
+      margin-right: 0.5rem;
+    }
+    
+    @media (max-width: 768px) {
+      .product-detail {
+        padding: 6rem 1.5rem;
+      }
+      
+      .product-detail-container {
+        grid-template-columns: 1fr;
+        gap: 4rem;
+      }
+      
+      .main-image {
+        height: 400px;
+      }
+      
+      .product-info {
+        padding: 3rem;
+      }
+      
+      .product-info h1 {
+        font-size: 2.5rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <nav class="nav">
+      <div class="logo">
+        <img src="https://neeko-copilot.bytedance.net/api/text2image?prompt=luxury%20handbag%20sketch%2C%20minimalist%20design%2C%20black%20and%20white%2C%20line%20art%2C%20professional%20logo&image_size=square" alt="MY手袋" style="height: 40px; object-fit: contain;">
+        MY手袋
+      </div>
+      <ul class="nav-menu">
+        <li><a href="../index.html">首页</a></li>
+        <li><a href="about.html">品牌故事</a></li>
+        <li><a href="contact.html">联系我们</a></li>
+      </ul>
+      <div class="language-switcher">
+        <button class="lang-btn active" data-lang="zh">中文</button>
+        <button class="lang-btn" data-lang="en">English</button>
+      </div>
+    </nav>
+  </header>
+  
+  <main class="product-detail">
+    <div class="container">
+      <div class="product-detail-container">
+        <div class="product-images">
+          <img id="mainImage" class="main-image" src="https://neeko-copilot.bytedance.net/api/text2image?prompt=luxury%20handbag%20with%20gold%20details%2C%20elegant%20design%2C%20high%20quality%20photography%2C%20white%20background&image_size=portrait_4_3" alt="产品主图">
+          <div class="thumbnail-images">
+            <img class="thumbnail active" src="https://neeko-copilot.bytedance.net/api/text2image?prompt=luxury%20handbag%20with%20gold%20details%2C%20elegant%20design%2C%20high%20quality%20photography%2C%20white%20background&image_size=portrait_4_3" alt="缩略图1">
+            <img class="thumbnail" src="https://neeko-copilot.bytedance.net/api/text2image?prompt=luxury%20handbag%20side%20view%2C%20gold%20details%2C%20elegant%20design%2C%20professional%20photography&image_size=portrait_4_3" alt="缩略图2">
+            <img class="thumbnail" src="https://neeko-copilot.bytedance.net/api/text2image?prompt=luxury%20handbag%20close%20up%2C%20gold%20details%2C%20craftsmanship%2C%20professional%20photography&image_size=portrait_4_3" alt="缩略图3">
+            <img class="thumbnail" src="https://neeko-copilot.bytedance.net/api/text2image?prompt=luxury%20handbag%20inside%20view%2C%20elegant%20lining%2C%20professional%20photography&image_size=portrait_4_3" alt="缩略图4">
+          </div>
+        </div>
+        <div class="product-info">
+          <h1 id="productTitle">经典奢华系列</h1>
+          <div class="product-price">¥8,888.00</div>
+          <div class="product-description">
+            <p>经典奢华系列手提包，采用顶级意大利皮革制作，搭配精致的金色五金配件，彰显优雅气质。每一个细节都经过精心设计和制作，确保品质与时尚的完美结合。</p>
+            <p>这款手提包不仅外观精美，内部结构也非常实用，多个隔层设计可以轻松收纳各种物品，是日常通勤和正式场合的理想选择。</p>
+          </div>
+          <div class="product-features">
+            <h3>产品特点</h3>
+            <ul>
+              <li>顶级意大利进口皮革</li>
+              <li>精致金色五金配件</li>
+              <li>内部多个隔层设计</li>
+              <li>可调节肩带</li>
+              <li>防尘袋和保养手册</li>
+              <li>12个月品质保证</li>
+            </ul>
+          </div>
+          <div class="action-buttons">
+            <button class="btn-primary">立即购买</button>
+            <button class="btn-secondary">加入收藏</button>
+          </div>
+          <a href="../index.html" class="back-link">返回首页</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <footer class="footer">
+    <p>&copy; 2026 MY手袋. 保留所有权利.</p>
+  </footer>
+  
+  <script>
+    // 解析URL参数
+    function getUrlParams() {
+      const params = {};
+      const search = window.location.search.substring(1);
+      const pairs = search.split('&');
+      for (let pair of pairs) {
+        const [key, value] = pair.split('=');
+        params[decodeURIComponent(key)] = decodeURIComponent(value);
+      }
+      return params;
+    }
+    
+    // 产品数据
+    const products = {
+      'classic': {
+        title: '经典奢华系列',
+        price: '¥8,888.00',
+        description: [
+          '经典奢华系列手提包，采用顶级意大利皮革制作，搭配精致的金色五金配件，彰显优雅气质。每一个细节都经过精心设计和制作，确保品质与时尚的完美结合。',
+          '这款手提包不仅外观精美，内部结构也非常实用，多个隔层设计可以轻松收纳各种物品，是日常通勤和正式场合的理想选择。'
+        ],
+        features: [
+          '顶级意大利进口皮革',
+          '精致金色五金配件',
+          '内部多个隔层设计',
+          '可调节肩带',
+          '防尘袋和保养手册',
+          '12个月品质保证'
+        ],
+        mainImage: 'https://neeko-copilot.bytedance.net/api/text2image?prompt=luxury%20handbag%20with%20brown%20and%20gold%20details%2C%20patterned%20design%2C%20elegant%20style%2C%20professional%20photography%2C%20brown%20curtain%20background&image_size=portrait_4_3',
+        thumbnails: [
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=luxury%20handbag%20with%20brown%20and%20gold%20details%2C%20patterned%20design%2C%20elegant%20style%2C%20professional%20photography%2C%20brown%20curtain%20background&image_size=portrait_4_3',
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=blue%20denim%20handbag%20set%2C%20tote%20bag%20and%20small%20pouch%2C%20elegant%20design%2C%20professional%20photography%2C%20window%20background&image_size=portrait_4_3',
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=beige%20and%20brown%20handbag%20with%20gold%20hardware%2C%20open%20view%20showing%20interior%2C%20elegant%20design%2C%20professional%20photography%2C%20books%20and%20flowers%20background&image_size=portrait_4_3',
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=white%20and%20brown%20handbag%20with%20gold%20lock%20detail%2C%20elegant%20design%2C%20professional%20photography%2C%20white%20background&image_size=portrait_4_3'
+        ]
+      },
+      'modern': {
+        title: '现代简约系列',
+        price: '¥6,666.00',
+        description: [
+          '现代简约系列手提包，采用轻盈耐磨的材质制作，设计简洁大方，适合现代都市生活的各种场合。',
+          '这款手提包注重实用性和时尚感的平衡，简约的外观下隐藏着丰富的内部空间，是忙碌都市人的理想选择。'
+        ],
+        features: [
+          '轻盈耐磨材质',
+          '简约时尚设计',
+          '大容量内部空间',
+          '多功能隔层',
+          '可调节肩带',
+          '6个月品质保证'
+        ],
+        mainImage: 'https://neeko-copilot.bytedance.net/api/text2image?prompt=modern%20minimalist%20handbag%2C%20sleek%20design%2C%20professional%20photography%2C%20white%20background&image_size=portrait_4_3',
+        thumbnails: [
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=modern%20minimalist%20handbag%2C%20sleek%20design%2C%20professional%20photography%2C%20white%20background&image_size=portrait_4_3',
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=modern%20handbag%20side%20view%2C%20minimalist%20design%2C%20professional%20photography&image_size=portrait_4_3',
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=modern%20handbag%20close%20up%2C%20sleek%20details%2C%20professional%20photography&image_size=portrait_4_3',
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=modern%20handbag%20inside%20view%2C%20minimalist%20lining%2C%20professional%20photography&image_size=portrait_4_3'
+        ]
+      },
+      'vintage': {
+        title: '复古风格系列',
+        price: '¥7,777.00',
+        description: [
+          '复古风格系列手提包，灵感源自经典的设计元素，融合现代工艺，打造出独特的复古魅力。',
+          '这款手提包采用优质皮革制作，经过特殊处理呈现出自然的复古质感，是追求个性和品味的人士的理想选择。'
+        ],
+        features: [
+          '优质复古皮革',
+          '经典设计元素',
+          '手工做旧处理',
+          '内部多功能隔层',
+          '可调节肩带',
+          '12个月品质保证'
+        ],
+        mainImage: 'https://neeko-copilot.bytedance.net/api/text2image?prompt=vintage%20style%20handbag%2C%20retro%20design%2C%20high%20quality%20photography%2C%20white%20background&image_size=portrait_4_3',
+        thumbnails: [
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=vintage%20style%20handbag%2C%20retro%20design%2C%20high%20quality%20photography%2C%20white%20background&image_size=portrait_4_3',
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=vintage%20handbag%20side%20view%2C%20retro%20design%2C%20professional%20photography&image_size=portrait_4_3',
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=vintage%20handbag%20close%20up%2C%20retro%20details%2C%20professional%20photography&image_size=portrait_4_3',
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=vintage%20handbag%20inside%20view%2C%20retro%20lining%2C%20professional%20photography&image_size=portrait_4_3'
+        ]
+      },
+      'premium': {
+        title: '高级皮革系列',
+        price: '¥9,999.00',
+        description: [
+          '高级皮革系列手提包，采用世界顶级皮革制作，每一件都是匠心之作，彰显非凡品味。',
+          '这款手提包注重细节和品质，从选材到制作都经过严格的把控，是奢华与实用的完美结合。'
+        ],
+        features: [
+          '世界顶级皮革',
+          '手工制作工艺',
+          '精致五金配件',
+          '内部定制隔层',
+          '可调节肩带',
+          '24个月品质保证'
+        ],
+        mainImage: 'https://neeko-copilot.bytedance.net/api/text2image?prompt=premium%20leather%20handbag%2C%20luxury%20details%2C%20professional%20photography%2C%20white%20background&image_size=portrait_4_3',
+        thumbnails: [
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=premium%20leather%20handbag%2C%20luxury%20details%2C%20professional%20photography%2C%20white%20background&image_size=portrait_4_3',
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=premium%20leather%20handbag%20side%20view%2C%20luxury%20details%2C%20professional%20photography&image_size=portrait_4_3',
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=premium%20leather%20handbag%20close%20up%2C%20luxury%20details%2C%20craftsmanship%2C%20professional%20photography&image_size=portrait_4_3',
+          'https://neeko-copilot.bytedance.net/api/text2image?prompt=premium%20leather%20handbag%20inside%20view%2C%20luxury%20lining%2C%20professional%20photography&image_size=portrait_4_3'
+        ]
+      }
+    };
+    
+    // 初始化页面
+    function initPage() {
+      const params = getUrlParams();
+      const productId = params.product || 'classic';
+      const product = products[productId] || products.classic;
+      
+      // 更新页面标题
+      document.title = product.title + ' - MY手袋';
+      
+      // 更新产品标题
+      const productTitle = document.getElementById('productTitle');
+      if (productTitle) {
+        productTitle.textContent = product.title;
+      }
+      
+      // 更新产品价格
+      const productPrice = document.querySelector('.product-price');
+      if (productPrice) {
+        productPrice.textContent = product.price;
+      }
+      
+      // 更新产品描述
+      const productDescription = document.querySelector('.product-description');
+      if (productDescription) {
+        productDescription.innerHTML = product.description.map(p => `<p>${p}</p>`).join('');
+      }
+      
+      // 更新产品特点
+      const productFeatures = document.querySelector('.product-features ul');
+      if (productFeatures) {
+        productFeatures.innerHTML = product.features.map(feature => `<li>${feature}</li>`).join('');
+      }
+      
+      // 更新主图
+      const mainImage = document.getElementById('mainImage');
+      if (mainImage) {
+        mainImage.src = product.mainImage;
+      }
+      
+      // 更新缩略图
+      const thumbnails = document.querySelectorAll('.thumbnail');
+      thumbnails.forEach((thumbnail, index) => {
+        if (product.thumbnails[index]) {
+          thumbnail.src = product.thumbnails[index];
+        }
+      });
+    }
+    
+    // 缩略图切换功能
+    function initThumbnails() {
+      const thumbnails = document.querySelectorAll('.thumbnail');
+      const mainImage = document.getElementById('mainImage');
+      const thumbnailContainer = document.querySelector('.thumbnail-images');
+      
+      // 点击切换功能
+      thumbnails.forEach(thumbnail => {
+        thumbnail.addEventListener('click', function() {
+          // 移除所有缩略图的active类
+          thumbnails.forEach(t => t.classList.remove('active'));
+          // 添加当前缩略图的active类
+          this.classList.add('active');
+          // 更新主图
+          mainImage.src = this.src;
+        });
+      });
+      
+      // 触摸滑动功能
+      if (thumbnailContainer) {
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+        
+        thumbnailContainer.addEventListener('mousedown', (e) => {
+          isDown = true;
+          startX = e.pageX - thumbnailContainer.offsetLeft;
+          scrollLeft = thumbnailContainer.scrollLeft;
+          thumbnailContainer.style.cursor = 'grabbing';
+        });
+        
+        thumbnailContainer.addEventListener('mouseleave', () => {
+          isDown = false;
+          thumbnailContainer.style.cursor = 'grab';
+        });
+        
+        thumbnailContainer.addEventListener('mouseup', () => {
+          isDown = false;
+          thumbnailContainer.style.cursor = 'grab';
+        });
+        
+        thumbnailContainer.addEventListener('mousemove', (e) => {
+          if (!isDown) return;
+          e.preventDefault();
+          const x = e.pageX - thumbnailContainer.offsetLeft;
+          const walk = (x - startX) * 2; // 滚动速度
+          thumbnailContainer.scrollLeft = scrollLeft - walk;
+        });
+        
+        // 触摸事件支持
+        thumbnailContainer.addEventListener('touchstart', (e) => {
+          isDown = true;
+          startX = e.touches[0].pageX - thumbnailContainer.offsetLeft;
+          scrollLeft = thumbnailContainer.scrollLeft;
+        });
+        
+        thumbnailContainer.addEventListener('touchend', () => {
+          isDown = false;
+        });
+        
+        thumbnailContainer.addEventListener('touchmove', (e) => {
+          if (!isDown) return;
+          const x = e.touches[0].pageX - thumbnailContainer.offsetLeft;
+          const walk = (x - startX) * 2; // 滚动速度
+          thumbnailContainer.scrollLeft = scrollLeft - walk;
+        });
+        
+        // 初始光标样式
+        thumbnailContainer.style.cursor = 'grab';
+      }
+    }
+    
+    // 购买按钮点击事件
+    function initButtons() {
+      const buyButton = document.querySelector('.btn-primary');
+      if (buyButton) {
+        buyButton.addEventListener('click', function() {
+          alert('感谢您的购买！我们将尽快为您处理订单，为您带来高品质的奢华手袋体验。');
+        });
+      }
+      
+      // 收藏按钮点击事件
+      const favoriteButton = document.querySelector('.btn-secondary');
+      if (favoriteButton) {
+        favoriteButton.addEventListener('click', function() {
+          alert('已成功加入收藏！您可以在个人中心查看收藏的商品。');
+        });
+      }
+    }
+    
+    // 页面加载完成后初始化
+    window.addEventListener('DOMContentLoaded', function() {
+      initPage();
+      initThumbnails();
+      initButtons();
+    });
+  </script>
+</body>
+</html>
